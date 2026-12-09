@@ -1,0 +1,8 @@
+{
+  "appId": "com.mergifystudios.cardonce",
+  "appName": "CardOnce",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
