@@ -146,7 +146,7 @@ table.card-table td:first-child, table.card-table th:first-child{text-align:left
 <header id="appbar">
   <div class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E2008" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10"/><path d="M9 3l1.5 5M12 3v5M15 3L13.5 8"/><path d="M6.5 8h11l-1.8 4.5H8.3L6.5 8z"/><path d="M12 12.5V21"/></svg></div>
   <div><div class="t">CardOnce</div><div class="s">Disc golf scorecard · yours, forever</div></div>
-  <button id="prochip" data-act="goto-pro">PRO · $0.99</button>
+  <button id="prochip" class="owned" data-act="goto-pro">PRO · INCLUDED</button>
 </header>
 <main>
 <!-- HOME / LANDING -->
@@ -304,7 +304,7 @@ table.card-table td:first-child, table.card-table th:first-child{text-align:left
   <div class="card" id="procard"></div>
   <div class="card">
     <h3 style="font-family:Sora; font-size:15px">Your data</h3>
-    <p class="muted small" style="margin:6px 0 0">Everything is stored only on this phone. Export and backup are Pro — the files are plain and yours.</p>
+    <p class="muted small" style="margin:6px 0 0">Everything is stored only on this phone. Export and backup are included — the files are plain and yours.</p>
     <div class="rowbtns">
       <button class="btn ghost" data-act="export-csv">Export CSV</button>
       <button class="btn ghost" data-act="backup">Back up</button>
@@ -356,11 +356,9 @@ table.card-table td:first-child, table.card-table th:first-child{text-align:left
 <div class="sheet" id="sheet-pro">
   <div class="scrim" data-act="sheet-close"></div>
   <div class="panel">
-    <h3 style="font-family:Sora" id="pro-title">CardOnce Pro</h3>
+    <h3 style="font-family:Sora" id="pro-title">Everything is included</h3>
     <p class="muted" id="pro-body" style="margin:8px 0 0; font-size:14px"></p>
-    <button class="btn block" data-act="buy" id="pro-buy" style="margin-top:14px">Unlock Pro · $0.99 one time</button>
-    <button class="btn ghost block" data-act="restore-purchase" style="margin-top:8px">Restore purchase</button>
-    <button class="btn ghost block" data-act="sheet-close" style="margin-top:8px">Not now</button>
+    <button class="btn ghost block" data-act="sheet-close" style="margin-top:8px">Close</button>
   </div>
 </div>
 
@@ -408,7 +406,7 @@ function load(){try{var s=JSON.parse(localStorage.getItem(LS));if(s&&Array.isArr
   return{courses:[],rounds:[],active:null,theme:'dark',openOn:'home'}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function purchaseOwned(){try{return localStorage.getItem(LSP)==='1'}catch(e){return false}}
-function isPro(){return purchaseOwned()}
+function isPro(){return true}
 function setPro(v){try{localStorage.setItem(LSP,v?'1':'0')}catch(e){}}
 
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('on')},2600)}
@@ -479,17 +477,17 @@ function closeSheets(){document.querySelectorAll('.sheet').forEach(function(s){s
 function confirmSheet(title,body,fn){$('k-title').textContent=title;$('k-body').textContent=body;pendingConfirm=fn;openSheet('sheet-confirm')}
 function proSheet(why){
   var msgs={
-    courses:'Free holds 3 courses. Pro is unlimited courses — $0.99, once, no subscription.',
-    rounds:'Free keeps your last 10 rounds in full — and never deletes them. Pro is unlimited rounds, forever, for $0.99 once.',
-    stats:'Full stats are Pro: scoring split, per-course bests, putting and OB — $0.99 once, no subscription.',
-    data:'Export and backup are Pro: your whole history as plain files you own — $0.99 once, no subscription.'};
+    courses:'Unlimited courses are included — everything in CardOnce is open.',
+    rounds:'Unlimited rounds are included, forever — everything in CardOnce is open.',
+    stats:'Full stats are included: scoring split, per-course bests, putting and OB.',
+    data:'Export and backup are included: your whole history as plain files you own.'};
   $('pro-body').textContent=msgs[why]||msgs.rounds;
   openSheet('sheet-pro');
 }
 
 /* ---------- render ---------- */
 function render(){
-  var pc=$('prochip');pc.textContent=isPro()?'PRO · OWNED':'PRO · $0.99';pc.classList.toggle('owned',isPro());
+  var pc=$('prochip');pc.textContent='PRO · INCLUDED';pc.classList.add('owned');
   var top=histStack.length?histStack[histStack.length-1]:null;
   var sb=$('score-back');if(sb)sb.textContent='‹ '+viewLabel(top||'play');
   var pb=$('play-back');if(pb)pb.textContent='‹ '+viewLabel(top||'home');
@@ -568,7 +566,7 @@ function renderPlay(){
     +'<div id="ps-summary" class="muted small" style="margin-top:10px"></div>'
     +'<button class="btn block" data-act="start-round" style="margin-top:14px">Start round</button>'
     +'<p class="tiny muted" style="margin-top:10px">Free keeps your last 10 rounds in full. Starting round '+(finishedRounds().length+1)+' '
-    +(isPro()?'— you have Pro, unlimited.':(finishedRounds().length>=10?'needs Pro (your 10 stay saved, untouched).':'is fine on Free.'))+'</p></div>';
+    +'— unlimited, everything included.'+'</p></div>';
   var sel=$('ps-course');sel.value=S.courses[0].id;fillLayouts();
 }
 function fillLayouts(){
@@ -642,9 +640,7 @@ function finishRound(force){
 /* ---------- history / round ---------- */
 function renderHistory(){
   var fr=finishedRounds().slice().sort(function(a,b){return (b.finishedAt||b.date)<(a.finishedAt||a.date)?-1:1});
-  $('history-note').textContent=isPro()
-    ?'Unlimited history — every round you finish, kept forever.'
-    :'Free keeps your last 10 rounds in full. '+(fr.length>=10?'You are at 10 — new rounds need Pro, and these 10 stay right here.':(10-fr.length)+' more fit on Free.');
+  $('history-note').textContent='Unlimited history — every round you finish, kept forever.';
   var el=$('historylist');
   if(!fr.length){el.innerHTML='<div class="empty">No rounds yet.<br>Finish a round and it will live here — permanently.</div>';return}
   el.innerHTML=fr.map(function(r){var t=roundTotals(r);
@@ -679,9 +675,8 @@ function renderStats(){
     +'<div class="stat"><div class="n num">'+(agg.thrown/agg.rounds).toFixed(1)+'</div><div class="l">Avg score / round</div></div>'
     +'<div class="stat"><div class="n num">'+fmtDiff(agg.diff)+'</div><div class="l">All-time vs par</div></div></div></div>';
   if(!isPro()){
-    h+='<div class="card"><h3 style="font-family:Sora; font-size:15px">Full stats are Pro</h3>'
-      +'<p class="muted small" style="margin:6px 0 0">Scoring split (aces, birdies, bogeys…), per-course bests, putting average and OB totals — $0.99 once, no subscription.</p>'
-      +'<div class="rowbtns"><button class="btn" data-act="goto-pro">See Pro</button></div></div>';
+    h+='<div class="card"><h3 style="font-family:Sora; font-size:15px">Full stats are included</h3>'
+      +'<p class="muted small" style="margin:6px 0 0">Scoring split (aces, birdies, bogeys…), per-course bests, putting average and OB totals — all included.</p></div>';
     el.innerHTML=h;return;
   }
   var sp=agg.split,tot=Math.max(1,agg.holes);
@@ -710,26 +705,14 @@ function renderStats(){
 /* ---------- more / pro ---------- */
 function renderMore(){
   var pc=$('procard');
-  if(purchaseOwned()){pc.innerHTML='<h3 style="font-family:Sora; font-size:15px">CardOnce Pro — owned</h3>'
-    +'<p class="muted small" style="margin:6px 0 0">Unlimited courses and rounds, full stats, CSV export and backup. Paid once, yours forever. Thank you.</p>';}
-  else{pc.innerHTML='<h3 style="font-family:Sora; font-size:15px">CardOnce Pro</h3>'
-    +'<p class="muted small" style="margin:6px 0 0">Unlimited courses and rounds, full stats, CSV export and backup/restore. <b style="color:var(--text)">$0.99, one time.</b> No subscription, ever.</p>'
-    +'<div class="rowbtns"><button class="btn" data-act="buy">Unlock Pro · $0.99</button>'
-    +'<button class="btn ghost" data-act="restore-purchase">Restore purchase</button></div>'
-    +'';}
-  billingNote();
+  pc.innerHTML='<h3 style="font-family:Sora; font-size:15px">CardOnce — everything included</h3>'
+    +'<p class="muted small" style="margin:6px 0 0">Unlimited courses and rounds, full stats, CSV export and backup/restore — all included. No in-app purchases, nothing held back. Thank you.</p>';
   document.querySelectorAll('[data-act="theme-dark"]').forEach(function(b){b.classList.toggle('on',S.theme!=='light')});
   document.querySelectorAll('[data-act="theme-light"]').forEach(function(b){b.classList.toggle('on',S.theme==='light')});
   document.querySelectorAll('[data-act="open-home"]').forEach(function(b){b.classList.toggle('on',S.openOn!=='courses')});
   document.querySelectorAll('[data-act="open-courses"]').forEach(function(b){b.classList.toggle('on',S.openOn==='courses')});
 }
-function billingNote(){var bn=$('billingnote');if(!bn)return;var b=window.__billing;
-  if(!b){bn.textContent='';return}
-  if(b.owned)bn.textContent='App Store billing: Pro owned on this account.';
-  else if(b.status==='ready')bn.textContent='App Store billing: ready'+(b.price?' · Pro price '+b.price:'')+'.';
-  else if(b.status==='unavailable')bn.textContent='App Store billing is not available on this device yet — nothing is charged and nothing is faked.';
-  else bn.textContent='App Store billing: '+b.status+'.';}
-window.__onBilling=function(json){try{window.__billing=JSON.parse(json);if(window.__billing.owned)setPro(true);if(curView==='more')renderMore();var pc=$('prochip');pc.textContent=isPro()?'PRO · OWNED':'PRO · $0.99';pc.classList.toggle('owned',isPro())}catch(e){}};
+window.__onBilling=function(json){};
 
 /* ---------- course form ---------- */
 function layoutBlock(l){
@@ -868,8 +851,6 @@ document.addEventListener('click',function(e){
   else if(act==='export-csv')exportCsv();
   else if(act==='backup')doBackup();
   else if(act==='restore-open'){if(!isPro()){proSheet('data');return}$('restorefile').click()}
-  else if(act==='buy'){try{BillingBridge.buy()}catch(x){toast('Checkout unavailable here')}}
-  else if(act==='restore-purchase'){try{BillingBridge.restore();toast('Purchase status refreshed')}catch(x){toast('Checkout unavailable here')}}
   else if(act==='theme-dark'){S.theme='dark';save();applyTheme();renderMore()}
   else if(act==='theme-light'){S.theme='light';save();applyTheme();renderMore()}
   else if(act==='open-home'){S.openOn='home';save();renderMore();toast('Opens on Home')}
